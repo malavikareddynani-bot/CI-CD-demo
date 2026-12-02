@@ -1,0 +1,24 @@
+name: AI Discharge Management Demo
+
+on:
+  push:
+    paths:
+      - 'app.py'
+      - '.github/workflows/discharge-demo.yml'
+  workflow_dispatch:
+
+jobs:
+  discharge-demo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Discharge Management Application
+        run: python app.py
