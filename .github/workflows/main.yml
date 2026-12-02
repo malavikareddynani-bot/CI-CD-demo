@@ -19,19 +19,21 @@ jobs:
         run: python main.py
 
       - name: Build Docker image
-        run: docker build -t ci-cd-demo .
+        run: docker build -t ci-cd-demo:v1 .
 
       - name: Run Docker container
-        run: docker run --rm ci-cd-demo
+        run: docker run --rm ci-cd-demo:v1
 
       - name: Create Kubernetes cluster
         uses: helm/kind-action@v1
+        with:
+          cluster_name: demo-cluster
 
-      - name: Load Docker image into Kubernetes
-        run: kind load docker-image ci-cd-demo --name chart-testing
+      - name: Load Docker image
+        run: kind load docker-image ci-cd-demo:v1 --name demo-cluster
 
       - name: Deploy Kubernetes Job
-        run: kubectl create job demo-job --image=ci-cd-demo:latest --dry-run=client -o yaml | sed '/image: ci-cd-demo:latest/a\          imagePullPolicy: Never' | kubectl apply -f -
+        run: kubectl create job demo-job --image=ci-cd-demo:v1
 
       - name: Verify deployment
         run: |
