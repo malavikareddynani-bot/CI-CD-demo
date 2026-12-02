@@ -17,3 +17,9 @@ jobs:
 
       - name: Run Python application
         run: python main.py
+
+      - name: Build Docker image
+        run: docker build -t ci-cd-demo .
+
+      - name: Run Docker container
+        run: docker run --rm ci-cd-demo
