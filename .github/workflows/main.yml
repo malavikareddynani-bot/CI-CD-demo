@@ -23,3 +23,17 @@ jobs:
 
       - name: Run Docker container
         run: docker run --rm ci-cd-demo
+
+      - name: Create Kubernetes cluster
+        uses: helm/kind-action@v1
+
+      - name: Load Docker image into Kubernetes
+        run: kind load docker-image ci-cd-demo --name chart-testing
+
+      - name: Deploy Kubernetes Job
+        run: kubectl create job demo-job --image=ci-cd-demo:latest --dry-run=client -o yaml | sed '/image: ci-cd-demo:latest/a\          imagePullPolicy: Never' | kubectl apply -f -
+
+      - name: Verify deployment
+        run: |
+          kubectl wait --for=condition=complete job/demo-job --timeout=120s
+          kubectl logs job/demo-job
