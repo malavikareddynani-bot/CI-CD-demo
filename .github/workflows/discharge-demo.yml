@@ -5,7 +5,7 @@ on:
     paths:
       - 'app.py'
       - '.github/workflows/discharge-demo.yml'
-  workflow_dispatch:
+  workflow_dispatch: 
 
 jobs:
   discharge-demo:
