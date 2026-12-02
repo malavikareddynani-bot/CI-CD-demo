@@ -1,6 +1,6 @@
 import json
 
-# Step 1: Simulate athenahealth EHR data
+# Step 1: Mock athenahealth EHR data
 def get_patient_data():
     return {
         "patient_id": "1001",
@@ -14,8 +14,46 @@ def get_patient_data():
         )
     }
 
-# Step 2: Retrieve patient data
+# Step 2: Construct AI prompt
 patient = get_patient_data()
 
-print("Patient data retrieved from mock EHR:")
-print(json.dumps(patient, indent=2))
+prompt = f"""
+Extract follow-up tasks from the discharge summary.
+Return the results in JSON format.
+Do not invent additional instructions.
+
+Discharge summary:
+{patient['discharge_summary']}
+"""
+
+# Step 3: Simulate Azure OpenAI API response
+def call_azure_openai(prompt):
+    return json.dumps({
+        "follow_up_tasks": [
+            {
+                "task": "Continue prescribed medications",
+                "timeline": "Ongoing"
+            },
+            {
+                "task": "Primary care appointment",
+                "timeline": "Within 7 days"
+            },
+            {
+                "task": "Repeat HbA1c test",
+                "timeline": "3 months"
+            }
+        ]
+    })
+
+# Step 4: Parse and validate AI response
+response = call_azure_openai(prompt)
+result = json.loads(response)
+
+assert isinstance(result["follow_up_tasks"], list)
+
+# Step 5: Display results
+print("AI Prompt:")
+print(prompt)
+
+print("AI Extracted Follow-up Tasks:")
+print(json.dumps(result, indent=2))
